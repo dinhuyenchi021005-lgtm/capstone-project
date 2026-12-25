@@ -1,0 +1,414 @@
+/* ==========================================================
+   1. RESET & NỀN SỔ TAY KẺ Ô LY (SCRAPBOOK PASTEL)
+   ========================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --paper-bg: #fdfbf7;
+  --grid-color: #eee6db;
+  --ink: #4a3f46;
+  --petal-rouge: #e27396;
+  --pink-mist: #ea9ab2;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: 'Patrick Hand', cursive;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-mali {
+  font-family: 'Mali', cursive;
+}
+
+/* Thanh cuộn mềm mại */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(234, 154, 178, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: #ea9ab2;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e27396;
+}
+
+/* ==========================================================
+   2. LƯỚI BẢNG TUẦN 7 CỘT (T2 - CN) KHÔNG BÓP MÉO
+   ========================================================== */
+.board-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-top: 24px;
+  padding-bottom: 18px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  min-width: calc(7 * 220px + 6 * 14px);
+}
+
+.day-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 465px;
+  max-height: calc(100vh - 255px);
+  background: rgba(255, 253, 249, 0.9);
+  border: 1.5px solid #e7ddd0;
+  border-radius: 20px;
+  position: relative;
+  transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
+  box-shadow: 0 3px 10px rgba(74, 63, 70, 0.045);
+}
+
+@media (max-width: 768px) {
+  .day-column {
+    min-height: 420px;
+    max-height: 70vh;
+  }
+}
+
+.day-column.today-highlight {
+  background: #fff7fa;
+  border: 2px solid #e27396;
+  box-shadow: 0 8px 22px rgba(226, 115, 150, 0.18);
+}
+
+.day-column.drag-over,
+.kanban-column.drag-over {
+  background-color: rgba(239, 207, 227, 0.65) !important;
+  border: 2px dashed #e27396 !important;
+  box-shadow: 0 0 0 4px rgba(226, 115, 150, 0.12);
+}
+
+.day-column.focus-dimmed {
+  opacity: 0.26;
+  filter: grayscale(42%);
+  transform: scale(0.985);
+}
+.day-column.focus-dimmed:hover {
+  opacity: 0.82;
+  filter: none;
+}
+
+.column-washi-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.6deg);
+  width: 96px;
+  height: 22px;
+  background-color: #e27396;
+  opacity: 0.92;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: 0 2px 5px rgba(226, 115, 150, 0.3);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.3) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  clip-path: polygon(
+    0% 10%, 3% 0%, 97% 0%, 100% 12%,
+    98% 50%, 100% 88%, 97% 100%, 3% 100%,
+    0% 90%, 2% 50%
+  );
+}
+
+.day-col-header {
+  flex-shrink: 0;
+  padding: 15px 12px 10px 12px;
+  border-bottom: 1.5px dashed rgba(234, 154, 178, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.day-col-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 10px 10px 10px;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.day-col-footer {
+  flex-shrink: 0;
+  padding: 8px 10px 10px 10px;
+  border-top: 1px dashed rgba(234, 154, 178, 0.38);
+  background: rgba(255, 255, 255, 0.62);
+  border-radius: 0 0 18px 18px;
+  position: relative;
+}
+
+/* ==========================================================
+   3. KANBAN DỰ ÁN (4 CỘT TRẠNG THÁI)
+   ========================================================== */
+.kanban-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: stretch;
+  min-width: calc(4 * 260px + 3 * 16px);
+}
+
+.kanban-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 440px;
+  max-height: calc(100vh - 320px);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1.5px solid #e7ddd0;
+  border-radius: 22px;
+  position: relative;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(74, 63, 70, 0.05);
+}
+
+.kanban-col-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 12px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.project-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.project-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(74, 63, 70, 0.09);
+}
+.project-card.active-project {
+  border-color: #e27396 !important;
+  box-shadow: 0 6px 18px rgba(226, 115, 150, 0.2);
+}
+
+/* ==========================================================
+   4. THẺ GIẤY NOTE & BĂNG KEO WASHI TAPE
+   ========================================================== */
+.sticky-note {
+  position: relative;
+  width: 100%;
+  padding: 14px 10px 10px 10px;
+  border-radius: 6px 14px 12px 14px;
+  border: 1.5px solid rgba(74, 63, 70, 0.14);
+  box-shadow: 2px 3px 8px rgba(74, 63, 70, 0.08);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+  cursor: grab;
+  user-select: none;
+}
+.sticky-note:active {
+  cursor: grabbing;
+}
+.sticky-note:hover {
+  transform: rotate(0deg) translateY(-2px) !important;
+  box-shadow: 3px 8px 16px rgba(74, 63, 70, 0.13);
+  z-index: 10;
+}
+.sticky-note.dragging {
+  opacity: 0.45;
+  transform: scale(0.96) rotate(1deg) !important;
+}
+
+.washi-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.2deg);
+  width: 58px;
+  height: 15px;
+  opacity: 0.82;
+  border-radius: 2px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.36),
+    rgba(255, 255, 255, 0.36) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  clip-path: polygon(
+    0% 12%, 4% 0%, 96% 0%, 100% 12%,
+    98% 50%, 100% 88%, 96% 100%, 4% 100%,
+    0% 88%, 2% 50%
+  );
+}
+
+.note-actions-top {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  z-index: 5;
+}
+
+.priority-btn, .quick-del-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.16s ease;
+  padding: 0;
+  line-height: 1;
+}
+.priority-btn:hover, .quick-del-btn:hover {
+  transform: scale(1.14);
+  background: #ffffff;
+}
+.quick-del-btn {
+  opacity: 0;
+  color: #cf4f79;
+  font-weight: 700;
+  font-size: 11px;
+}
+.sticky-note:hover .quick-del-btn,
+.sticky-note:focus-within .quick-del-btn {
+  opacity: 0.95;
+}
+@media (hover: none) {
+  .quick-del-btn {
+    opacity: 0.78;
+  }
+}
+
+/* Checkbox vẽ tay */
+.cute-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 19px;
+  height: 19px;
+  border: 2px solid #8a7983;
+  border-radius: 5px 7px 5px 6px;
+  background: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.18s ease;
+}
+.cute-checkbox:hover {
+  border-color: #e27396;
+  transform: scale(1.08);
+}
+.cute-checkbox:checked {
+  background: #e27396;
+  border-color: #e27396;
+}
+.cute-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(42deg);
+}
+
+/* Tem đóng dấu DONE! */
+@keyframes stampPop {
+  0% { opacity: 0; transform: scale(1.9) rotate(-22deg); }
+  65% { opacity: 1; transform: scale(0.92) rotate(-10deg); }
+  100% { opacity: 0.92; transform: scale(1) rotate(-12deg); }
+}
+.done-stamp {
+  position: absolute;
+  bottom: 5px;
+  right: 6px;
+  font-family: 'Mali', cursive;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #d65a82;
+  border: 2px dashed #e27396;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 1px 6px;
+  border-radius: 5px;
+  transform: rotate(-12deg);
+  pointer-events: none;
+  animation: stampPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Thanh tiến độ có sọc động */
+@keyframes stripeMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 28px 0; }
+}
+.progress-fill {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ea9ab2,
+    #ea9ab2 7px,
+    #e27396 7px,
+    #e27396 14px
+  );
+  background-size: 28px 28px;
+  animation: stripeMove 1.8s linear infinite;
+  transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-backdrop {
+  background: rgba(74, 63, 70, 0.36);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast-anim {
+  animation: toastIn 0.22s ease forwards;
+}
+
+.quick-label-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 8px;
+  z-index: 30;
+  background: #fffdf9;
+  border: 1.5px solid #ea9ab2;
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 10px 24px rgba(74, 63, 70, 0.16);
+  min-width: 175px;
+}
